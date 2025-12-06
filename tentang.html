@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tentang Kami - PRGG 2025</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- ✅ SESUAIKAN NAMA FILE CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ========== TENTANG KAMI & KRITIK SARAN ========== -->
+<section id="tentang">
+
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Tentang Kami</h2>
+      <p class="section-subtitle">
+        Ringkasan singkat mengenai tim pengembang WebGIS dan tujuan pemanfaatan peta.
+      </p>
+    </div>
+  </div>
+
+  <div class="info-grid">
+    <article class="info-card">
+      <h3>Profil Tim &amp; Tujuan</h3>
+      <p>
+        WebGIS ini dikembangkan untuk mendukung kajian
+        <strong>Pemetaan Potensi Desa dalam Sektor Ketahanan Pangan dan Ketahanan Air</strong>
+        di Kabupaten Kulon Progo.
+      </p>
+      <p>
+        Tujuan utama WebGIS adalah menyediakan media informasi spasial yang mudah dipahami
+        oleh pemerintah daerah, perangkat desa, akademisi, maupun masyarakat umum.
+      </p>
+      <ul class="info-list">
+        <li>Mendukung perencanaan berbasis data.</li>
+        <li>Integrasi ketahanan pangan dan air.</li>
+        <li>Keterbukaan informasi publik.</li>
+      </ul>
+    </article>
+
+    <article class="info-card" id="kritik-saran">
+      <h3>Kritik &amp; Saran</h3>
+      <p>
+        Kami membuka ruang untuk kritik dan saran terkait WebGIS ini.
+      </p>
+
+      <form class="feedback-form"
+        onsubmit="event.preventDefault(); alert('Terima kasih atas masukan Anda!');">
+        <input type="text" placeholder="Nama (opsional)">
+        <input type="email" placeholder="Email (opsional)">
+        <textarea rows="3" placeholder="Tulis kritik atau saran di sini..."></textarea>
+        <button type="submit">Kirim Masukan</button>
+      </form>
+    </article>
+  </div>
+
+</section>
+
+</body>
+</html>

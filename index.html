@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>PRGG 2025 - WebGIS Ketahanan Pangan & Air</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #1b9c85;
+      --primary-soft: #e5f7f2;
+      --secondary: #1790d0;
+      --bg: #f5f7fb;
+      --text: #1f2933;
+      --text-soft: #6b7280;
+      --card-bg: #ffffff;
+      --shadow-soft: 0 12px 30px rgba(15, 23, 42, 0.12);
+      --radius-lg: 18px;
+      --radius-xl: 26px;
+      --transition-fast: 0.2s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e0f7ff 0, #f5f7fb 40%, #e7f7f0 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    /* =========== NAVBAR =========== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      backdrop-filter: blur(16px);
+      background: linear-gradient(90deg, rgba(245, 247, 251, 0.92), rgba(229, 247, 242, 0.92));
+      box-shadow: 0 1px 0 rgba(148, 163, 184, 0.25);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: nowrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 3px;
+      box-shadow: 0 5px 15px rgba(23, 144, 208, 0.4);
+    }
+
+    .brand-text-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand-text-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    .nav-center {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .nav-search {
+      max-width: 360px;
+      width: 100%;
+    }
+
+    .nav-right-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      font-size: 0.9rem;
+    }
+
+    .nav-links a {
+      position: relative;
+      font-weight: 500;
+      color: var(--text-soft);
+      padding-bottom: 0.2rem;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width var(--transition-fast);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-links a.active {
+      color: var(--primary);
+    }
+
+    /* Dropdown menu */
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+    }
+
+    .dropdown-toggle span {
+      font-weight: 500;
+      color: var(--text-soft);
+    }
+
+    .dropdown-toggle .caret {
+      font-size: 0.7rem;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.5rem);
+      background: #ffffff;
+      border-radius: 0.75rem;
+      padding: 0.5rem 0.25rem;
+      box-shadow: var(--shadow-soft);
+      min-width: 180px;
+      display: none;
+      flex-direction: column;
+      z-index: 99;
+    }
+
+    .dropdown-menu a {
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.6rem;
+      color: var(--text-soft);
+      font-size: 0.85rem;
+      display: block;
+    }
+
+    .dropdown-menu a:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .dropdown.open .dropdown-menu {
+      display: flex;
+    }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .hamburger span {
+      width: 22px;
+      height: 2px;
+      border-radius: 999px;
+      background: #111827;
+      transition: var(--transition-fast);
+    }
+
+    /* =========== LAYOUT =========== */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+    }
+
+    section {
+      margin-bottom: 3.25rem;
+    }
+
+    /* =========== HERO =========== */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: center;
+      margin-top: 0.75rem;
+    }
+
+    .hero-text {
+      animation: fadeInUp 0.8s ease-out forwards;
+      opacity: 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.15rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(27, 156, 133, 0.1);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: 0 0 0 4px rgba(27, 156, 133, 0.16);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 2.6vw + 1.4rem, 2.7rem);
+      line-height: 1.1;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.03em;
+    }
+
+    .hero h1 span.highlight {
+      background: linear-gradient(120deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-soft);
+      max-width: 34rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .search-note {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .search-message {
+      font-size: 0.8rem;
+      margin-top: 0.3rem;
+      min-height: 1.1rem;
+    }
+
+    .search-message.success {
+      color: var(--primary);
+    }
+
+    .search-message.error {
+      color: #b91c1c;
+    }
+
+    /* Search bar (umum + versi header) */
+    .search-wrapper {
+      display: flex;
+      align-items: stretch;
+      gap: 0.45rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .search-wrapper input {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 0.55rem 0.95rem;
+      background: rgba(255, 255, 255, 0.95);
+      outline: none;
+      font-size: 0.9rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast), transform 0.1s ease;
+    }
+
+    .search-wrapper input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(27, 156, 133, 0.6), 0 12px 26px rgba(15, 23, 42, 0.1);
+      transform: translateY(-1px);
+      background: #ffffff;
+    }
+
+    .search-button {
+      border: none;
+      border-radius: 999px;
+      padding: 0.55rem 1rem;
+      background: linear-gradient(120deg, var(--primary), var(--secondary));
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 0 10px 20px rgba(27, 156, 133, 0.4);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .search-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 16px 30px rgba(27, 156, 133, 0.45);
+    }
+
+    .search-button span.icon {
+      font-size: 0.95rem;
+    }
+
+    /* Hero map card */
+    .hero-map-card {
+      background: radial-gradient(circle at top left, rgba(23, 144, 208, 0.18), rgba(27, 156, 133, 0.9));
+      border-radius: var(--radius-xl);
+      padding: 1rem;
+      color: #e5f7ff;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      animation: floatIn 0.9s ease-out forwards;
+      opacity: 0;
+    }
+
+    .hero-map-card::before,
+    .hero-map-card::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.25), transparent);
+      z-index: -1;
+    }
+
+    .hero-map-card::before {
+      width: 220px;
+      height: 220px;
+      top: -90px;
+      right: -80px;
+    }
+
+    .hero-map-card::after {
+      width: 140px;
+      height: 140px;
+      bottom: -50px;
+      left: -40px;
+      opacity: 0.8;
+    }
+
+    .hero-map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-map-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .hero-map-chip {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.2);
+      border: 1px solid rgba(226, 232, 240, 0.5);
+    }
+
+    .mini-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.75rem;
+    }
+
+    .mini-stat {
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .mini-stat span.icon {
+      font-size: 0.9rem;
+    }
+
+    .mini-map {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.6);
+      height: 210px;
+    }
+
+    #mini-map {
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-map-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.7rem;
+      font-size: 0.75rem;
+    }
+
+    .hero-map-footer span {
+      opacity: 0.9;
+    }
+
+    .hero-map-footer .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulse 1.4s infinite;
+      margin-right: 0.3rem;
+      display: inline-block;
+    }
+
+    /* =========== KATEGORI BAR =========== */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .section-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    .category-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .category-chip {
+      font-size: 0.8rem;
+      border-radius: 999px;
+      padding: 0.25rem 0.8rem;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      backdrop-filter: blur(10px);
+      transition: var(--transition-fast);
+    }
+
+    .category-chip .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #9ca3af;
+    }
+
+    .category-chip.active {
+      background: linear-gradient(120deg, var(--primary), var(--secondary));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 8px 18px rgba(27, 156, 133, 0.45);
+    }
+
+    .category-chip.active .dot {
+      background: #ffffff;
+    }
+
+    /* =========== GRID PETA =========== */
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .map-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 0.9rem;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      transform: translateY(0);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .map-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at top left, rgba(23, 144, 208, 0.12), transparent 55%);
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .map-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 35px rgba(15, 23, 42, 0.18);
+      border-color: rgba(27, 156, 133, 0.6);
+    }
+
+    .map-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .map-card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .map-card-tag {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(27, 156, 133, 0.08);
+      color: var(--primary);
+      border: 1px solid rgba(27, 156, 133, 0.35);
+    }
+
+    .map-card-body {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      position: relative;
+      z-index: 1;
+    }
+
+    .map-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      position: relative;
+      z-index: 1;
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .meta-item span.icon {
+      font-size: 0.95rem;
+    }
+
+    .map-card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .map-card-button {
+      border-radius: 999px;
+      padding: 0.3rem 0.85rem;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.85);
+      color: #e5f7ff;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.4);
+      transition: var(--transition-fast);
+    }
+
+    .map-card-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.55);
+      filter: brightness(1.05);
+    }
+
+    .map-card-chip {
+      font-size: 0.7rem;
+      color: #0f172a;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+    }
+
+    /* =========== QGIS2WEB PLACEHOLDER =========== */
+    .qgis-section {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 1.8rem;
+      align-items: stretch;
+    }
+
+    .qgis-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      padding: 1rem;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .qgis-card::before {
+      content: "";
+      position: absolute;
+      inset: -60%;
+      background-image:
+        radial-gradient(circle at 0% 0%, rgba(23, 144, 208, 0.1), transparent 50%),
+        radial-gradient(circle at 100% 100%, rgba(27, 156, 133, 0.18), transparent 55%);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .qgis-card-inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .qgis-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .qgis-desc {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    .qgis-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .qgis-badge {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+    }
+
+    .qgis-note {
+      font-size: 0.8rem;
+      color: #0f172a;
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.7rem;
+      background: rgba(15, 23, 42, 0.04);
+      border: 1px dashed rgba(148, 163, 184, 0.75);
+    }
+
+    .qgis-map-wrapper {
+      margin-top: 0.5rem;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: #0b1120;
+      min-height: 240px;
+      position: relative;
+    }
+
+    .qgis-map-placeholder {
+      width: 100%;
+      height: 240px;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.6), #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5f5;
+      font-size: 0.9rem;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .qgis-map-placeholder span {
+      opacity: 0.8;
+    }
+
+    /* =========== TENTANG & KRITIK SUGGESTION =========== */
+    .info-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 1.5rem;
+    }
+
+    .info-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .info-card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .info-card p {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      margin-bottom: 0.4rem;
+    }
+
+    .info-list {
+      padding-left: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-soft);
+    }
+
+    .info-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    .feedback-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.4rem;
+    }
+
+    .feedback-form input,
+    .feedback-form textarea {
+      border-radius: 0.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 0.55rem 0.8rem;
+      font-size: 0.85rem;
+      outline: none;
+      resize: vertical;
+      background: #f9fafb;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+    }
+
+    .feedback-form input:focus,
+    .feedback-form textarea:focus {
+      border-color: var(--secondary);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(23, 144, 208, 0.7), 0 10px 22px rgba(15, 23, 42, 0.08);
+    }
+
+    .feedback-form button {
+      align-self: flex-start;
+      border-radius: 999px;
+      padding: 0.4rem 1rem;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: linear-gradient(120deg, var(--secondary), var(--primary));
+      color: #ffffff;
+      box-shadow: 0 10px 22px rgba(23, 144, 208, 0.5);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+    }
+
+    .feedback-form button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(23, 144, 208, 0.6);
+      filter: brightness(1.05);
+    }
+
+    .feedback-note {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+
+    /* =========== FOOTER =========== */
+    footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(90deg, rgba(229, 247, 242, 0.96), rgba(222, 239, 252, 0.96));
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+
+    .footer-links a {
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 2px;
+    }
+
+    /* =========== ANIMATIONS =========== */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes floatIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      }
+      70% {
+        transform: scale(1.15);
+        box-shadow: 0 0 0 7px rgba(34, 197, 94, 0);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+      }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========== RESPONSIVE =========== */
+    @media (max-width: 960px) {
+      .hero,
+      .qgis-section,
+      .info-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .hero {
+        margin-top: 1.2rem;
+      }
+
+      .map-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-container {
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+        padding: 0.65rem 1rem;
+      }
+
+      .nav-center {
+        order: 2;
+        width: 100%;
+      }
+
+      .nav-right-wrap {
+        order: 3;
+      }
+
+      .nav-search {
+        max-width: none;
+      }
+
+      .nav-links {
+        position: fixed;
+        inset: 60px 1rem auto 1rem;
+        background: rgba(248, 250, 252, 0.97);
+        border-radius: 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.75rem 1rem;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+        max-width: 360px;
+        margin-left: auto;
+        transform-origin: top right;
+        transform: scale(0.98) translateY(-6px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .nav-links.open {
+        opacity: 1;
+        pointer-events: auto;
+        transform: scale(1) translateY(0);
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .hamburger.active span:nth-child(1) {
+        transform: translateY(6px) rotate(45deg);
+      }
+
+      .hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger.active span:nth-child(3) {
+        transform: translateY(-6px) rotate(-45deg);
+      }
+
+      main {
+        padding: 1.4rem 1rem 3rem;
+      }
+
+      .hero-map-card {
+        order: -1;
+      }
+
+      .map-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .brand-text-subtitle {
+        display: none;
+      }
+
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero-subtitle {
+        font-size: 0.9rem;
+      }
+
+      .hero-map-card {
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========== NAVBAR ========== -->
+  <header>
+    <div class="nav-container">
+      <a href="#beranda" class="brand">
+        <img src="logo ugm.png" alt="Logo UGM" class="brand-logo" />
+        <div>
+          <div class="brand-text-title">PRGG 2025</div>
+          <div class="brand-text-subtitle">Teknik Geodesi, Universitas Gadjah Mada</div>
+        </div>
+      </a>
+
+      <!-- Search bar di header -->
+      <div class="nav-center">
+        <form class="search-wrapper nav-search" id="search-form">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Cari peta (contoh: IKP, neraca air, aksesibilitas pasar)..."
+            autocomplete="off"
+          />
+          <button type="submit" class="search-button">
+            <span class="icon">🔍</span>
+            <span>Cari Peta</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="nav-right-wrap">
+        <nav class="nav-links" id="nav-links">
+          <a href="#beranda" class="active">Beranda</a>
+          <a href="#peta">Kategori Peta</a>
+          <a href="#qgis2web">WebGIS Interaktif</a>
+
+          <div class="dropdown" id="dropdown-menu">
+            <div class="dropdown-toggle">
+              <span>Menu</span>
+              <span class="caret">▾</span>
+            </div>
+            <div class="dropdown-menu">
+              <a href="#tentang">Tentang Kami</a>
+              <a href="#kritik-saran">Kritik &amp; Saran</a>
+            </div>
+          </div>
+        </nav>
+
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ========== HERO SECTION ========== -->
+    <section id="beranda" class="hero">
+      <div class="hero-text">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Dashboard spasial desa Kulon Progo
+        </div>
+        <h1>
+          Pemetaan Potensi Desa untuk
+          <span class="highlight">Ketahanan Pangan &amp; Ketahanan Air</span>
+        </h1>
+        <p class="hero-subtitle">
+          Jelajahi peta interaktif yang menyajikan potensi desa, aksesibilitas lahan
+          pertanian, jaringan irigasi, hingga neraca air sebagai dasar
+          perencanaan pembangunan berkelanjutan di Kabupaten Kulon Progo.
+        </p>
+
+        <div class="search-note">Gunakan search di header untuk mencari peta berdasarkan nama atau tema.</div>
+        <div class="search-message" id="search-message"></div>
+      </div>
+
+      <aside class="hero-map-card">
+        <div class="hero-map-header">
+          <div class="hero-map-title">Kulon Progo - Ringkasan Spasial</div>
+          <div class="hero-map-chip">Live view</div>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <span class="icon">🟩</span>
+            <span>Desa prioritas pangan</span>
+          </div>
+          <div class="mini-stat">
+            <span class="icon">💧</span>
+            <span>Potensi sumber air</span>
+          </div>
+          <div class="mini-stat">
+            <span class="icon">🛰️</span>
+            <span>Data citra &amp; statistik</span>
+          </div>
+        </div>
+
+        <div class="mini-map">
+          <!-- Leaflet mini map -->
+          <div id="mini-map"></div>
+        </div>
+
+        <div class="hero-map-footer">
+          <span><span class="pulse"></span> Data indikatif, bukan untuk navigasi.</span>
+          <span>Zoom untuk melihat desa lebih detail.</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ========== KATEGORI & KARTU PETA ========== -->
+    <section id="peta">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Koleksi Peta Tematik</h2>
+          <p class="section-subtitle">
+            Peta ketahanan pangan dan ketahanan air yang telah diolah dari data statistik dan spasial Kulon Progo.
+          </p>
+        </div>
+      </div>
+
+      <div class="category-bar">
+        <button class="category-chip active" data-filter="all">
+          <span class="dot"></span> Semua Peta
+        </button>
+        <button class="category-chip" data-filter="pangan">
+          <span class="dot"></span> Ketahanan Pangan
+        </button>
+        <button class="category-chip" data-filter="air">
+          <span class="dot"></span> Ketahanan Air
+        </button>
+        <button class="category-chip" data-filter="aksesibilitas">
+          <span class="dot"></span> Aksesibilitas &amp; Infrastruktur
+        </button>
+      </div>
+
+      <div class="map-grid" id="map-grid">
+        <!-- 1. IKP -->
+        <article
+          class="map-card fade-in"
+          data-category="pangan"
+          data-title="Peta Indeks Ketahanan Pangan (IKP)"
+          data-tags="indeks ketahanan pangan ikp kerentanan pangan desa indikator gizi"
+        >
+          <div class="map-card-header">
+            <h3 class="map-card-title">Peta Indeks Ketahanan Pangan (IKP)</h3>
+            <span class="map-card-tag">Ketahanan Pangan</span>
+          </div>
+          <p class="map-card-body">
+            Peta IKP menyajikan tingkat ketahanan pangan setiap kecamatan di Kulon Progo
+            berdasarkan sembilan indikator, termasuk konsumsi normatif, kemiskinan, pengeluaran
+            pangan, akses air bersih, listrik, pendidikan perempuan, kesehatan, dan stunting.
+            Warna yang lebih gelap menandakan wilayah dengan kerentanan pangan yang lebih tinggi.
+          </p>
+          <div class="map-card-meta">
+            <div class="meta-item">
+              <span class="icon">🧭</span>
+              <span>Level: Kecamatan</span>
+            </div>
+            <div class="meta-item">
+              <span class="icon">📊</span>
+              <span>Indeks komposit 9 indikator</span>
+            </div>
+          </div>
+          <div class="map-card-actions">
+            <a href="webgis.html" target="_blank" class="map-card-button">
+              <span>➤</span> Buka di WebGIS
+            </a>
+
+            <span class="map-card-chip">Produk utama: IKP Kulon Progo</span>
+          </div>
+        </article>
+
+        <!-- 2. Luas Panen -->
+        <article
+          class="map-card fade-in"
+          data-category="pangan"
+          data-title="Peta Sebaran Luas Panen Jagung, Kedelai, dan Ubi Kayu"
+          data-tags="luas panen jagung kedelai ubi kayu produksi tanaman pangan sentra produksi"
+        >
+          <div class="map-card-header">
+            <h3 class="map-card-title">Peta Sebaran Luas Panen Jagung, Kedelai, dan Ubi Kayu</h3>
+            <span class="map-card-tag">Produksi Pangan</span>
+          </div>
+          <p class="map-card-body">
+            Peta ini menampilkan komposisi luas panen jagung, kedelai, dan ubi kayu per kecamatan.
+            Diagram pai pada masing-masing wilayah menggambarkan komoditas yang dominan dan
+            mengungkap sentra produksi pertanian di Kulon Progo.
+          </p>
+          <div class="map-card-meta">
+            <div class="meta-item">
+              <span class="icon">🌽</span>
+              <span>Jagung, kedelai, ubi kayu</span>
+            </div>
+            <div class="meta-item">
+              <span class="icon">📅</span>
+              <span>Data luas panen tahunan</span>
+            </div>
+          </div>
+          <div class="map-card-actions">
+            <button class="map-card-button">
+              <span>➤</span> Buka di WebGIS
+            </button>
+            <span class="map-card-chip">Sumber: Statistik pertanian</span>
+          </div>
+        </article>
+
+        <!-- 3. Aksesibilitas Pasar -->
+        <article
+          class="map-card fade-in"
+          data-category="pangan aksesibilitas"
+          data-title="Peta Aksesibilitas Pasar terhadap Jaringan Jalan"
+          data-tags="aksesibilitas pasar jaringan jalan jarak tempuh distribusi pangan transportasi"
+        >
+          <div class="map-card-header">
+            <h3 class="map-card-title">Peta Aksesibilitas Pasar terhadap Jaringan Jalan</h3>
+            <span class="map-card-tag">Aksesibilitas Pangan</span>
+          </div>
+          <p class="map-card-body">
+            Peta aksesibilitas menunjukkan kemudahan akses masyarakat menuju pasar berbasis jaringan
+            jalan. Wilayah dengan konektivitas baik ditandai warna hijau–kuning, sedangkan daerah
+            dengan akses sulit cenderung merah, mengindikasikan tantangan distribusi pangan.
+          </p>
+          <div class="map-card-meta">
+            <div class="meta-item">
+              <span class="icon">🛣️</span>
+              <span>Analisis jaringan jalan</span>
+            </div>
+            <div class="meta-item">
+              <span class="icon">🕒</span>
+              <span>Estimasi jarak &amp; waktu tempuh</span>
+            </div>
+          </div>
+          <div class="map-card-actions">
+            <button class="map-card-button">
+              <span>➤</span> Buka di WebGIS
+            </button>
+            <span class="map-card-chip">Layer: pasar &amp; jalan</span>
+          </div>
+        </article>
+
+        <!-- 4. Prioritas Layanan Irigasi -->
+        <article
+          class="map-card fade-in"
+          data-category="air"
+          data-title="Peta Prioritas Layanan Irigasi Desa"
+          data-tags="prioritas layanan irigasi desa ketahanan air sawah jaringan irigasi kebutuhan air"
+        >
+          <div class="map-card-header">
+            <h3 class="map-card-title">Peta Prioritas Layanan Irigasi Desa</h3>
+            <span class="map-card-tag">Ketahanan Air</span>
+          </div>
+          <p class="map-card-body">
+            Peta prioritas irigasi mengidentifikasi desa-desa yang membutuhkan perhatian lebih tinggi
+            dalam penyediaan layanan irigasi. Warna yang lebih gelap menandai kebutuhan yang sangat
+            mendesak, terutama di wilayah dengan ketergantungan tinggi pada sawah irigasi dan akses
+            air yang terbatas.
+          </p>
+          <div class="map-card-meta">
+            <div class="meta-item">
+              <span class="icon">🚰</span>
+              <span>Desa prioritas irigasi</span>
+            </div>
+            <div class="meta-item">
+              <span class="icon">📐</span>
+              <span>Berbasis jaringan irigasi &amp; karakter desa</span>
+            </div>
+          </div>
+          <div class="map-card-actions">
+            <button class="map-card-button">
+              <span>➤</span> Buka di WebGIS
+            </button>
+            <span class="map-card-chip">Pendukung: data irigasi &amp; lahan</span>
+          </div>
+        </article>
+
+        <!-- 5. Neraca Air -->
+        <article
+          class="map-card fade-in"
+          data-category="air"
+          data-title="Peta Neraca Air"
+          data-tags="neraca air debit sungai curah hujan kebutuhan air domestik irigasi surplus defisit"
+        >
+          <div class="map-card-header">
+            <h3 class="map-card-title">Peta Neraca Air</h3>
+            <span class="map-card-tag">Ketahanan Air</span>
+          </div>
+          <p class="map-card-body">
+            Peta neraca air menggambarkan perbandingan ketersediaan air (debit sungai, curah hujan,
+            dan tampungan) dengan kebutuhan air domestik dan pertanian. Zona hijau menunjukkan surplus,
+            sedangkan warna yang lebih terang menandai kondisi seimbang atau mendekati defisit.
+          </p>
+          <div class="map-card-meta">
+            <div class="meta-item">
+              <span class="icon">💧</span>
+              <span>Surplus / defisit air per wilayah</span>
+            </div>
+            <div class="meta-item">
+              <span class="icon">🏞️</span>
+              <span>Analisis per kecamatan / sub-DAS</span>
+            </div>
+          </div>
+          <div class="map-card-actions">
+            <button class="map-card-button">
+              <span>➤</span> Buka di WebGIS
+            </button>
+            <span class="map-card-chip">Input: debit, curah hujan, penduduk</span>
+          </div>
+        </article>
+
+        <!-- 6. Intensitas Curah Hujan & Hari Hujan -->
+        <article
+          class="map-card fade-in"
+          data-category="air"
+          data-title="Peta Intensitas Curah Hujan dan Rata-Rata Hari Hujan"
+          data-tags="intensitas curah hujan rata rata hari hujan iklim ketahanan air wilayah basah kering"
+        >
+          <div class="map-card-header">
+            <h3 class="map-card-title">Peta Intensitas Curah Hujan &amp; Rata-Rata Hari Hujan</h3>
+            <span class="map-card-tag">Informasi Iklim</span>
+          </div>
+          <p class="map-card-body">
+            Peta ini menampilkan intensitas curah hujan tahunan di setiap kecamatan beserta jumlah
+            rata-rata hari hujan. Warna biru tua menunjukkan wilayah dengan curah hujan tinggi,
+            sedangkan wilayah yang lebih terang relatif lebih kering, penting untuk analisis
+            risiko kekeringan dan pengelolaan sumber daya air.
+          </p>
+          <div class="map-card-meta">
+            <div class="meta-item">
+              <span class="icon">🌧️</span>
+              <span>Intensitas hujan tahunan</span>
+            </div>
+            <div class="meta-item">
+              <span class="icon">📅</span>
+              <span>Rata-rata hari hujan per tahun</span>
+            </div>
+          </div>
+          <div class="map-card-actions">
+            <button class="map-card-button">
+              <span>➤</span> Buka di WebGIS
+            </button>
+            <span class="map-card-chip">Sumber: stasiun hujan</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========== QGIS2WEB PLACEHOLDER SECTION ========== -->
+    <section id="qgis2web" class="qgis-section">
+      <div class="qgis-card">
+        <div class="qgis-card-inner">
+          <h2 class="qgis-title">WebGIS Interaktif (Integrasi QGIS2Web)</h2>
+          <p class="qgis-desc">
+            Di bagian ini nantinya akan ditampilkan peta WebGIS interaktif penuh
+            yang diekspor dari QGIS menggunakan plugin <strong>qgis2web</strong>.
+            Untuk prototipe, digunakan placeholder map sederhana.
+          </p>
+
+          <div class="qgis-badge-row">
+            <span class="qgis-badge">Leaflet / MapLibre</span>
+            <span class="qgis-badge">Ekspor dari QGIS</span>
+            <span class="qgis-badge">Siap di-host di GitHub Pages</span>
+          </div>
+
+          <div class="qgis-note">
+            💡 <strong>Catatan:</strong> Setelah kamu mengekspor WebGIS dengan qgis2web,
+            kamu dapat menempatkan file hasil ekspor di folder terpisah dan menampilkannya
+            di bawah ini menggunakan <code>&lt;iframe&gt;</code> atau dengan menggabungkan
+            skrip hasil ekspor ke dalam template ini.
+          </div>
+
+          <div class="qgis-map-wrapper">
+            <!-- Ganti placeholder ini dengan iframe qgis2web jika sudah tersedia -->
+            <div class="qgis-map-placeholder">
+              <span>
+                Placeholder WebGIS QGIS2Web. <br />
+                Setelah ekspor dari QGIS, gantilah area ini dengan
+                <code>&lt;iframe src="qgis-map/index.html"&gt;</code> atau integrasi langsung skrip qgis2web.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TENTANG KAMI & KRITIK SARAN ========== -->
+    <section id="tentang" style="display:none;">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Tentang Kami</h2>
+          <p class="section-subtitle">
+            Ringkasan singkat mengenai tim pengembang WebGIS dan tujuan pemanfaatan peta.
+          </p>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <article class="info-card">
+          <h3>Profil Tim &amp; Tujuan</h3>
+          <p>
+            WebGIS ini dikembangkan untuk mendukung kajian
+            <strong>Pemetaan Potensi Desa dalam Sektor Ketahanan Pangan dan Ketahanan Air</strong>
+            di Kabupaten Kulon Progo. Sistem ini mengintegrasikan data spasial, data statistik,
+            dan hasil analisis untuk memvisualisasikan kondisi desa secara komprehensif.
+          </p>
+          <p>
+            Tujuan utama WebGIS adalah menyediakan media informasi spasial yang mudah dipahami oleh
+            pemerintah daerah, perangkat desa, akademisi, maupun masyarakat umum sebagai dasar pengambilan
+            keputusan dan perencanaan program pembangunan yang berkelanjutan.
+          </p>
+          <ul class="info-list">
+            <li>Mendukung perencanaan berbasis data di tingkat desa dan kecamatan.</li>
+            <li>Memperlihatkan hubungan antara ketahanan pangan dan ketersediaan air.</li>
+            <li>Mendorong keterbukaan informasi dan partisipasi masyarakat.</li>
+          </ul>
+        </article>
+
+        <article class="info-card" id="kritik-saran">
+          <h3>Kritik &amp; Saran</h3>
+          <p>
+            Kami membuka ruang untuk kritik dan saran terkait tampilan, data, maupun analisis
+            yang disajikan. Masukan Anda sangat membantu dalam penyempurnaan WebGIS ini.
+          </p>
+
+          <form class="feedback-form" onsubmit="event.preventDefault(); alert('Terima kasih atas masukan Anda! (Form ini prototipe, hubungkan ke backend atau Google Form nanti)');">
+            <input type="text" placeholder="Nama (opsional)" />
+            <input type="email" placeholder="Email (opsional)" />
+            <textarea rows="3" placeholder="Tulis kritik, saran, atau masukan Anda di sini..."></textarea>
+            <button type="submit">Kirim Masukan</button>
+            <div class="feedback-note">
+              Catatan: Untuk versi produksi, form ini dapat diarahkan ke Google Form atau API backend.
+            </div>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer>
+    <div class="footer-inner">
+      <div>
+        &copy; <span id="year"></span> WebGIS Ketahanan Pangan &amp; Air Kabupaten Kulon Progo.
+        Semua hak dilindungi.
+      </div>
+      <div class="footer-links">
+        <a href="#beranda">Beranda</a>
+        <a href="#peta">Peta Tematik</a>
+        <a href="#qgis2web">WebGIS Interaktif</a>
+        <a href="tentang.html">Tentang Kami</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <script>
+    // =========================
+    // Navbar interaksi
+    // =========================
+    const hamburger = document.getElementById("hamburger");
+    const navLinks = document.getElementById("nav-links");
+    const dropdown = document.getElementById("dropdown-menu");
+
+    if (hamburger) {
+      hamburger.addEventListener("click", () => {
+        hamburger.classList.toggle("active");
+        navLinks.classList.toggle("open");
+      });
+    }
+
+    if (dropdown) {
+      dropdown.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle("open");
+      });
+
+      document.addEventListener("click", () => {
+        dropdown.classList.remove("open");
+      });
+    }
+
+    // Highlight link navbar saat scroll
+    const sections = document.querySelectorAll("main section");
+    const navLinksAll = document.querySelectorAll(".nav-links a");
+
+    function onScroll() {
+      let currentId = "";
+      sections.forEach((section) => {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= 120 && rect.bottom >= 120) {
+          currentId = section.id;
+        }
+      });
+
+      navLinksAll.forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + currentId);
+      });
+    }
+
+    window.addEventListener("scroll", onScroll);
+
+    // =========================
+    // Mini Map Leaflet (hero)
+    // =========================
+    const miniMap = L.map("mini-map", {
+      zoomControl: false,
+      attributionControl: false
+    }).setView([-7.85, 110.15], 11); // kira-kira Kulon Progo
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19
+    }).addTo(miniMap);
+
+    const samplePolygon = L.polygon(
+      [
+        [-7.9, 110.05],
+        [-7.9, 110.25],
+        [-7.8, 110.25],
+        [-7.8, 110.05]
+      ],
+      {
+        color: "#22c55e",
+        weight: 1.2,
+        fillColor: "#22c55e",
+        fillOpacity: 0.35
+      }
+    ).addTo(miniMap);
+
+    samplePolygon.bindTooltip("Area contoh potensi ketahanan pangan", {
+      sticky: true
+    });
+
+    // =========================
+    // Search bar fungsional
+    // =========================
+    const searchForm = document.getElementById("search-form");
+    const searchInput = document.getElementById("search-input");
+    const searchMessage = document.getElementById("search-message");
+    const mapCards = Array.from(document.querySelectorAll(".map-card"));
+
+    function filterCardsBySearch(query) {
+      let matchCount = 0;
+      const lowered = query.toLowerCase();
+
+      mapCards.forEach((card) => {
+        const title = (card.dataset.title || "").toLowerCase();
+        const tags = (card.dataset.tags || "").toLowerCase();
+
+        const isMatch = title.includes(lowered) || tags.includes(lowered);
+
+        if (!query) {
+          card.style.display = "";
+          matchCount++;
+        } else {
+          card.style.display = isMatch ? "" : "none";
+          if (isMatch) matchCount++;
+        }
+      });
+
+      if (!query) {
+        searchMessage.textContent = "";
+        searchMessage.className = "search-message";
+      } else if (matchCount === 0) {
+        searchMessage.textContent = `Maaf, "${query}" tidak tersedia.`;
+        searchMessage.className = "search-message error";
+      } else {
+        searchMessage.textContent = `${matchCount} peta ditemukan untuk "${query}".`;
+        searchMessage.className = "search-message success";
+
+        const mapSection = document.getElementById("peta");
+        if (mapSection) {
+          mapSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    }
+
+    if (searchForm) {
+      searchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const query = searchInput.value.trim();
+        filterCardsBySearch(query);
+      });
+    }
+
+    // =========================
+    // Filter kategori peta
+    // =========================
+    const categoryChips = Array.from(document.querySelectorAll(".category-chip"));
+
+    function applyCategoryFilter(category) {
+      categoryChips.forEach((chip) => {
+        chip.classList.toggle("active", chip.dataset.filter === category);
+      });
+
+      mapCards.forEach((card) => {
+        const cardCats = (card.dataset.category || "").toLowerCase();
+        if (category === "all") {
+          card.style.display = "";
+        } else {
+          card.style.display = cardCats.includes(category) ? "" : "none";
+        }
+      });
+
+      searchMessage.textContent = "";
+      searchMessage.className = "search-message";
+      if (searchInput) searchInput.value = "";
+    }
+
+    categoryChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const category = chip.dataset.filter;
+        applyCategoryFilter(category);
+      });
+    });
+
+    // =========================
+    // Tombol "Buka di WebGIS" scroll ke section qgis2web
+    // =========================
+    const openMapButtons = document.querySelectorAll(".map-card-button");
+    const qgisSection = document.getElementById("qgis2web");
+
+    openMapButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (qgisSection) {
+          qgisSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    // =========================
+    // Animasi fade-in on scroll
+    // =========================
+    const fadeInElements = document.querySelectorAll(".fade-in");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    fadeInElements.forEach((el) => observer.observe(el));
+
+    // =========================
+    // Tahun dinamis di footer
+    // =========================
+    const yearSpan = document.getElementById("year");
+    if (yearSpan) {
+      yearSpan.textContent = new Date().getFullYear();
+    }
+  </script>
+</body>
+</html>
